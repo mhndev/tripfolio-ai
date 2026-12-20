@@ -54,7 +54,10 @@ async function main([op,input,output,extra]) {
   if(!input||!['sample','build','check','prompt','data-prompt','apply','plan'].includes(op)) throw Error(usage);
   if(op==='sample')return save(input,prague(output));
   const trip=Core.validate(parse(readFileSync(input,'utf8')));
-  if(op==='check')return console.log('Valid trip. Days',trip.days.length,'· Expenses',trip.expenses.length);
+  if(op==='check'){
+    Core.validatePlan(trip);
+    return console.log('Valid timeline. Days',trip.days.length,'· Stops',trip.days.flatMap(d=>d.items).length,'· Expenses',trip.expenses.length);
+  }
   if(op==='build')return save(output,build(trip));
   if(op==='prompt')return console.log(artifactRequest(trip,output));
   if(op==='data-prompt')return console.log(planRequest(trip));

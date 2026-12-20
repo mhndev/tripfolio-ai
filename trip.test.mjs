@@ -125,3 +125,81 @@ test('manual interview asks for one field per step and respects personal constra
   assert.deepEqual(plain(t.defaults),[1,0]);assert.equal(t.expenses.length,0);
   assert.equal(t.days.length,2);
 });
+test('a chat can recover a full itinerary from the README alone',()=>{
+  for(const name of ['README.md','CLAUDE.md','AGENTS.md']){
+    const text=readFileSync(new URL('./'+name,import.meta.url),'utf8').slice(0,3000);
+    for(const term of ['Open on **Itinerary**','Gmail','outbound and return','every local date','start–end times','A ledger alone is incomplete','settled items'])
+      assert.ok(text.includes(term),name+' missing '+term);
+  }
+});
+test('copyable prompts cover both journeys, day tabs, inbox limits and opt-out',()=>{
+  const input={destination:'Lisbon'};
+  const en=artifactRequest(input);
+  assert.match(en,/search my connected Gmail now/);
+  assert.match(en,/read-only/);
+  assert.match(en,/outbound and return tickets separately/);
+  assert.match(en,/every local date/);
+  assert.match(en,/ledger already exists/);
+  assert.match(en,/Lisbon/);
+  const fa=artifactRequest(input,'fa');
+  assert.match(fa,/Gmail/);
+  assert.match(fa,/تایم‌لاین/);
+  assert.match(fa,/رفت و برگشت/);
+  for(const lang of ['en','fa']){
+    const p=artifactRequest(input,lang,false);
+    assert.doesNotMatch(p,/Gmail/);
+    assert.match(p,/Do not access my email|ایمیلم را جست‌وجو نکن/);
+  }
+});
+test('preserve drafts but reject ledger-only and partially planned proposals',()=>{
+  const t=prague(),original=JSON.stringify(t);
+  assert.throws(()=>applyPlan(t,{expenses:t.expenses}),/Missing days/);
+  for(const index of [0,1,2]){
+    const draft=prague();
+    draft.days[index].items=[];
+    validate(draft);
+    assert.throws(()=>applyPlan(t,draft),/needs a timed itinerary/);
+    assert.throws(()=>Core.validatePlan(draft),/needs a timed itinerary/);
+    assert.equal(JSON.stringify(t),original);
+  }
+});
+test('timeline includes both travel days in English and Persian',()=>{
+  for(const lang of ['en','fa']){
+    const t=Core.validatePlan(prague(lang));
+    assert.equal(t.days[0].items[0].time,t.arrival);
+    assert.equal(Core.schedule(t,2).at(-1).finish,t.departure);
+    assert.ok(t.days.every(d=>d.items.length));
+  }
+});
+test('reject incomplete times, transfers, long walks and departure conflicts',()=>{
+  for(const patch of [{duration:0},{place:' '},{options:[]},{time:'09:45'},
+    {options:[{mode:'walk',minutes:16,cost:0,km:.3}]},
+    {options:[{mode:'walk',minutes:5,cost:0,km:9}]},
+    {options:[{mode:'walk',minutes:5,cost:0}]}]){
+    const next=prague();
+    Object.assign(next.days[1].items[1],patch);
+    assert.throws(()=>Core.validatePlan(next));
+  }
+  const last=prague();
+  last.departure='17:30';
+  assert.throws(()=>Core.validatePlan(last),/travel window/);
+});
+test('unknown fares are not mistaken for free travel',()=>{
+  const unknown={mode:'transit',cost:null,minutes:5,km:0};
+  const known={mode:'walk',cost:0,minutes:10,km:.6};
+  assert.equal(choose([unknown,known],'cheap',15),known);
+  assert.equal(choose([unknown,known],'cheap',4),unknown);
+});
+test('unverified receipts stay visible without manufacturing debt',()=>{
+  const pending={name:'Car',amount:'12.00',payer:null,pending:true};
+  const t=ledger([pending,{...pending,payer:1},{amount:9,payer:0,settled:true}]);
+  assert.equal(t.rows[0].total,1200);
+  assert.equal(t.spent,900);
+  assert.deepEqual(plain(t.paid),[900,0,0]);
+  assert.deepEqual(plain(t.balances),[0,0,0]);
+  assert.equal(t.transfers.length,0);
+  assert.throws(()=>ledger([{...pending,settled:true}]));
+  assert.throws(()=>ledger([{...pending,pending:false}]));
+  assert.throws(()=>ledger([{...pending,type:'transfer',to:1}]));
+  assert.deepEqual(plain(ledger([{...pending,pending:false,payer:1}]).balances),[-400,800,-400]);
+});

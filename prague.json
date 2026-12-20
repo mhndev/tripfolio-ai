@@ -2,6 +2,7 @@
   "version": 1,
   "demo": true,
   "language": "en",
+  "timeZone": "Europe/Prague",
   "origin": "Vienna",
   "destination": "Prague",
   "start": "2026-12-28",
@@ -51,12 +52,42 @@
       "title": "Old Town at dusk",
       "items": [
         {
+          "time": "13:10",
+          "title": "Arrive and drop bags",
+          "duration": 35,
+          "note": "Sample train from Vienna. Check the luggage desk, then pause for lunch before the Old Town walk.",
+          "place": "Praha hlavní nádraží, Praha"
+        },
+        {
+          "time": "13:50",
+          "title": "Lunch break",
+          "duration": 45,
+          "note": "Pick a quick meal at the station. Check the vegetarian option before ordering.",
+          "place": "Praha hlavní nádraží, Praha",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 4,
+              "km": 0.15,
+              "cost": 0
+            }
+          ]
+        },
+        {
           "time": "15:00",
           "title": "Prašná brána",
           "duration": 20,
           "note": "Start at the Gothic gate by the Municipal House.",
           "place": "Prašná brána, Praha",
-          "source": "https://prague.eu/en/home/discover/one-day-in-prague-you-wont-want-to-leave/"
+          "source": "https://prague.eu/en/home/discover/one-day-in-prague-you-wont-want-to-leave/",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 15,
+              "km": 1,
+              "cost": 0
+            }
+          ]
         },
         {
           "time": "15:35",
@@ -267,6 +298,67 @@
               "mode": "walk",
               "minutes": 7,
               "km": 0.4,
+              "cost": 0
+            }
+          ]
+        },
+        {
+          "time": "12:35",
+          "title": "Lunch in Josefov",
+          "duration": 65,
+          "note": "Take a lunch break near the square. Verify menu and hours.",
+          "place": "náměstí Franze Kafky, Praha",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 7,
+              "km": 0.4,
+              "cost": 0
+            }
+          ]
+        },
+        {
+          "time": "14:00",
+          "title": "Free time by the river",
+          "duration": 95,
+          "note": "Stay near the concert hall. Start the station transfer by 15:45.",
+          "place": "Rudolfinum, Praha",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 10,
+              "km": 0.65,
+              "cost": 0
+            }
+          ]
+        },
+        {
+          "time": "16:25",
+          "title": "Collect bags at the station",
+          "duration": 25,
+          "note": "Allow 40 minutes from the river including waiting. Check the connection on the day.",
+          "place": "Praha hlavní nádraží, Praha",
+          "source": "https://pid.cz/en/tickets-and-fare/",
+          "options": [
+            {
+              "mode": "transit",
+              "minutes": 40,
+              "km": 0.6,
+              "cost": null
+            }
+          ]
+        },
+        {
+          "time": "17:00",
+          "title": "Board the train to Vienna",
+          "duration": 40,
+          "note": "Check the departure board and find your platform. Sample departure at 17:40.",
+          "place": "Praha hlavní nádraží, Praha",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 8,
+              "km": 0.35,
               "cost": 0
             }
           ]
