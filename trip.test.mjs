@@ -203,3 +203,27 @@ test('unverified receipts stay visible without manufacturing debt',()=>{
   assert.throws(()=>ledger([{...pending,type:'transfer',to:1}]));
   assert.deepEqual(plain(ledger([{...pending,pending:false,payer:1}]).balances),[-400,800,-400]);
 });
+
+test('README quick starts match the short Claude and Gemini prompts',()=>{
+  const text=readFileSync(new URL('./README.md',import.meta.url),'utf8');
+  for(const target of ['claude','gemini']){
+    const prompt=artifactRequest({destination:'Prague'},'en',true,target);
+    assert.ok(text.includes('```text\n'+prompt+'\n```'));
+    assert.ok(prompt.length<=160&&!prompt.includes('\n'));
+    assert.match(prompt,/README.*github\.com\/mhndev\/tripfolio-ai.*Prague.*Gmail/);
+    assert.match(prompt,target==='claude'?/Artifact/:/Canvas/);
+    for(const lang of ['en','fa']){
+      const optOut=artifactRequest({destination:'Kyoto'},lang,false,target);
+      assert.match(optOut,/Kyoto/);
+      assert.doesNotMatch(optOut,/Gmail|Prague/);
+      assert.match(optOut,/Do not access my email|به ایمیلم دسترسی نگیر/);
+    }
+    const t=prague();delete t.demo;t.stay.code='PRIVATE_CODE';
+    const withDetails=artifactRequest(t,'en',true,target);
+    assert.match(withDetails,/Vegetarian/);
+    assert.doesNotMatch(withDetails,/Alex|PRIVATE_CODE/);
+  }
+  assert.match(text,/Full trip prompt for assistants/);
+  assert.match(text,/Transportation/);
+  assert.match(text,/Expenses and settlements/);
+});
