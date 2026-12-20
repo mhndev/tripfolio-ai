@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Core,prague,planRequest,applyPlan,plan,build,parse} from './trip.mjs';
+import {readFileSync} from 'node:fs';
+const {units,divide,validate,calculate,choose,dates}=Core;
+const plain=v=>JSON.parse(JSON.stringify(v));
+const ledger=expenses=>calculate({...prague(),currency:'EUR',expenses});
+test('public example matches the bundled trip in both languages',()=>{
+  assert.deepEqual(plain(validate(prague())),JSON.parse(readFileSync(new URL('./prague.json',import.meta.url))));
+  assert.equal(validate(prague('fa')).language,'fa');
+});
+test('local dates are independent of DST and repeated days',()=>{
+  assert.equal(dates('2026-03-28','2026-03-30').length,3);
+  assert.throws(()=>dates('2026-02-29','2026-03-01'));
+  assert.throws(()=>dates('2026-03-29','2026-03-28'));
+});
+test('minor units, comma, Persian and Arabic digits, JPY and KWD',()=>{
+  assert.equal(units('۱۲٫۳۴'),1234);assert.equal(units('٢,١'),210);
+  assert.equal(units('120',Core.precision('JPY')),120);
+  assert.equal(units('1.002',Core.precision('KWD')),1002);
+  assert.throws(()=>units('2.319'));assert.throws(()=>units('-3'));
+});
+test('distribute remainders without losing a cent',()=>{
+  assert.deepEqual(plain(divide(100,[1,1,1])),[34,33,33]);
+  assert.deepEqual(plain(divide(101,[1,0,2])),[34,0,67]);
+  for(let n=1;n<100;n++)for(let total=0;total<500;total+=13){
+    const res=divide(total,Array.from({length:n},(_,i)=>(i+1)%7));
+    assert.equal(res.reduce((a,b)=>a+b),total);
+  }
+});
+test('already settled and personal expenses stay out of debt',()=>{
+  const result=ledger([{amount:'9',payer:1,settled:true},{amount:'5',payer:0,mode:'personal'}]);
+  assert.equal(result.spent,900);assert.equal(result.personal,500);
+  assert.equal(result.transfers.length,0);
+});
+test('unequal split and selected individuals, mixed currencies',()=>{
+  const result=ledger([{amount:'11',mode:'exact',parts:['3','4','4'],payer:0},
+    {amount:'6',payer:1,parts:[1,1,0],originalCurrency:'CZK',original:'150'}]);
+  assert.deepEqual(plain(result.balances),[500,-100,-400]);
+  const payments=result.transfers.map(x=>({type:'transfer',payer:x.from,to:x.to,amount:(x.amount/100).toFixed(2)}));
+  const settled=ledger([{amount:'11',payer:0,mode:'exact',parts:[3,4,4]},{amount:6,payer:1,parts:[1,1,0]},...payments]);
+  assert.equal(settled.transfers.length,0);assert.equal(settled.spent,1700);
+});
+test('personal share paid by someone else, partial transfer',()=>{
+  const r=ledger([{amount:20,payer:0,parts:[0,1,0]},{type:'transfer',amount:3,payer:1,to:0}]);
+  assert.deepEqual(plain(r.balances),[1700,-1700,0]);
+});
+test('reject invalid, unbalanced or empty splits',()=>{
+  for(const x of [{mode:'exact',parts:[5,1,1]},{parts:[0,0,0]},{payer:4},{parts:[1,1,3]},{type:'transfer',to:0}])
+    assert.throws(()=>ledger([{payer:0,amount:10,...x}]));
+});
+test('earliest constraint wins, re-evaluate mode by group cost or duration',()=>{
+  const opts=[{mode:'walk',minutes:14,km:1,cost:0},{mode:'transit',minutes:9,km:.3,cost:2},{mode:'taxi',minutes:6,km:0,cost:6}];
+  assert.equal(choose(opts,'cheap',15).mode,'walk');
+  assert.equal(choose(opts,'cheap',10).mode,'transit');
+  assert.equal(choose(opts,'comfort',15).mode,'taxi');
+  assert.equal(choose(opts,'cheap',20,30,.1).mode,'taxi');
+  assert.equal(choose(opts,'cheap',20,4),undefined);
+  const t=prague();t.profiles[2].km=4;t.profiles[1].walk=7;validate(t);
+  assert.equal(t.preferences.walk,7);assert.equal(t.preferences.km,4);
+});
+test('generated markup is inert even with closing script sequences and replacement tokens',()=>{
+  const t=prague();t.stay.key='</script><img src=x onerror=alert(1)>$&';
+  const page=build(t);assert.equal(page.includes(t.stay.key),false);
+  assert.equal(JSON.parse(page.split('type="application/json">')[1].split('</script>')[0]).stay.key,t.stay.key);
+});
+test('offline brief omits people, guest details, expenses, and booking metadata',()=>{
+  const t=prague();t.stay.code='DO_NOT_SEND';t.expenses[0].name='TESTPRIVATE';t.journey='HIDDEN';
+  assert.doesNotMatch(planRequest(t),/DO_NOT_SEND|TESTPRIVATE|Alex|HIDDEN/);
+  const next=applyPlan(t,{days:t.days,expenses:[],stay:{},people:[]});
+  assert.equal(next.stay.code,t.stay.code);assert.equal(next.expenses.length,3);
+  assert.throws(()=>applyPlan(t,{days:[]}));
+  assert.equal(parse('```json\n{"x":1}\n```').x,1);
+});
+test('mocked compatible provider, local and hosted, no live request',async()=>{
+  for(const endpoint of ['http://127.0.0.1:11434/v1','https://api.example.org/v1/']){
+    const t=prague();
+    const out=await plan(t,endpoint,'example-model','example-key',async(url,request)=>{
+      assert.equal(url.pathname,'/v1/chat/completions');
+      assert.equal(request.headers.Authorization,'Bearer example-key');
+      assert.equal(request.redirect,'error');
+      assert.equal(JSON.parse(request.body).messages[0].content,planRequest(t));
+      return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({days:t.days,food:[]})}}]})};
+    });
+    assert.equal(out.food.length,0);assert.equal(out.expenses.length,3);
+  }
+  await assert.rejects(plan(prague(),'http://example.org','test'),/HTTPS/);
+});

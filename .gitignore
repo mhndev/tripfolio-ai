@@ -1,0 +1,10 @@
+# Only project source belongs in a public checkout.
+*
+!/.gitignore
+!/README.md
+!/AGENTS.md
+!/FORMAT.md
+!/index.html
+!/trip.mjs
+!/prague.json
+!/trip.test.mjs

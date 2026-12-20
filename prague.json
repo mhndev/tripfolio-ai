@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "demo": true,
+  "language": "en",
+  "origin": "Vienna",
+  "destination": "Prague",
+  "start": "2026-12-28",
+  "end": "2026-12-30",
+  "arrival": "13:10",
+  "departure": "17:40",
+  "people": [
+    "Alex",
+    "Sam",
+    "Jo"
+  ],
+  "profiles": [
+    {
+      "diet": "Vegetarian",
+      "km": 8,
+      "walk": 15
+    },
+    {
+      "diet": "",
+      "km": 10,
+      "walk": 20
+    },
+    {
+      "diet": "",
+      "km": 9,
+      "walk": 20
+    }
+  ],
+  "currency": "CZK",
+  "budget": "6000",
+  "preferences": {
+    "walk": 15,
+    "km": 8,
+    "mode": "cheap",
+    "food": "localFood",
+    "notes": ""
+  },
+  "defaults": [
+    1,
+    1,
+    1
+  ],
+  "stay": {},
+  "journey": "Sample rail arrival at Praha hlavní nádraží. Allow time to drop bags before the first walk. Leave the final afternoon free for luggage and the station.",
+  "days": [
+    {
+      "title": "Old Town at dusk",
+      "items": [
+        {
+          "time": "15:00",
+          "title": "Prašná brána",
+          "duration": 20,
+          "note": "Start at the Gothic gate by the Municipal House.",
+          "place": "Prašná brána, Praha",
+          "source": "https://prague.eu/en/home/discover/one-day-in-prague-you-wont-want-to-leave/"
+        },
+        {
+          "time": "15:35",
+          "title": "Staroměstské náměstí",
+          "duration": 40,
+          "note": "Follow Celetná to the square. Look for the astronomical clock on the town hall.",
+          "place": "Staroměstské náměstí, Praha",
+          "source": "https://prague.eu/en/home/discover/one-day-in-prague-you-wont-want-to-leave/",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 10,
+              "km": 0.65,
+              "cost": 0
+            }
+          ]
+        },
+        {
+          "time": "16:30",
+          "title": "Klementinum",
+          "duration": 15,
+          "note": "Follow the lanes west. Keep this an exterior stop.",
+          "place": "Klementinum, Praha",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 9,
+              "km": 0.55,
+              "cost": 0
+            }
+          ]
+        },
+        {
+          "time": "17:00",
+          "title": "Karlův most",
+          "duration": 35,
+          "note": "Walk out over the river for the castle lights.",
+          "place": "Karlův most, Praha",
+          "source": "https://prague.eu/en/home/discover/one-day-in-prague-you-wont-want-to-leave/",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 6,
+              "km": 0.35,
+              "cost": 0
+            }
+          ]
+        }
+      ],
+      "fallback": "Short on time? Go straight to the square and leave the bridge for tomorrow."
+    },
+    {
+      "title": "Castle courtyards to Kampa",
+      "items": [
+        {
+          "time": "09:30",
+          "title": "Pražský hrad",
+          "duration": 45,
+          "note": "Check the tram to Pražský hrad to avoid climbing. Allow for entry checks.",
+          "place": "Pražský hrad, Praha",
+          "source": "https://www.hrad.cz/en/prague-castle-for-visitors/opening-hours"
+        },
+        {
+          "time": "10:30",
+          "title": "Katedrála sv. Víta",
+          "duration": 40,
+          "note": "Check special holiday hours and admission before joining the queue.",
+          "place": "Katedrála sv. Víta, Praha",
+          "source": "https://www.hrad.cz/en/prague-castle-for-visitors/current-closures/limited-opening-hours-in-st.-vitus-cathedral-in-december-2026-and-january-2027-13924",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 6,
+              "km": 0.3,
+              "cost": 0
+            }
+          ]
+        },
+        {
+          "time": "11:25",
+          "title": "Hradčanské náměstí",
+          "duration": 15,
+          "note": "Take the downhill route along Nerudova. Cobblestones and slopes.",
+          "place": "Hradčanské náměstí, Praha",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 7,
+              "km": 0.4,
+              "cost": 0
+            }
+          ]
+        },
+        {
+          "time": "11:55",
+          "title": "Nerudova 33",
+          "duration": 15,
+          "note": "Pause for the painted house signs.",
+          "place": "Nerudova 33, Praha",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 10,
+              "km": 0.55,
+              "cost": 0
+            }
+          ]
+        },
+        {
+          "time": "12:25",
+          "title": "Malostranská beseda",
+          "duration": 65,
+          "note": "Check the daily lunch and confirm meat-free ingredients before ordering.",
+          "place": "Malostranská beseda, Praha",
+          "source": "https://www.malostranska-beseda.cz/other/lunches",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 10,
+              "km": 0.6,
+              "cost": 0
+            }
+          ]
+        },
+        {
+          "time": "13:50",
+          "title": "Lennonova zeď",
+          "duration": 15,
+          "note": "Cross the canal toward Kampa.",
+          "place": "Lennonova zeď, Praha",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 10,
+              "km": 0.55,
+              "cost": 0
+            }
+          ]
+        },
+        {
+          "time": "14:20",
+          "title": "Museum Kampa",
+          "duration": 45,
+          "note": "Walk the riverfront or visit the museum if open.",
+          "place": "Museum Kampa, Praha",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 9,
+              "km": 0.55,
+              "cost": 0
+            }
+          ]
+        }
+      ],
+      "fallback": "Skip the steep descent in icy weather. Check a tram connection to Malostranské náměstí."
+    },
+    {
+      "title": "Josefov before the train",
+      "items": [
+        {
+          "time": "09:45",
+          "title": "Rudolfinum",
+          "duration": 20,
+          "note": "Start by the river after checking out and confirming bag storage.",
+          "place": "Rudolfinum, Praha"
+        },
+        {
+          "time": "10:15",
+          "title": "Starý židovský hřbitov",
+          "duration": 45,
+          "note": "Check museum tickets. Closed on Saturdays and Jewish holidays.",
+          "place": "Starý židovský hřbitov, Praha",
+          "source": "https://www.jewishmuseum.cz/en/info/visit/opening-hours/",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 7,
+              "km": 0.4,
+              "cost": 0
+            }
+          ]
+        },
+        {
+          "time": "11:15",
+          "title": "Staronová synagoga",
+          "duration": 20,
+          "note": "A short exterior stop on the trail of the Golem legend.",
+          "place": "Staronová synagoga, Praha",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 6,
+              "km": 0.3,
+              "cost": 0
+            }
+          ]
+        },
+        {
+          "time": "11:50",
+          "title": "Španělská synagoga",
+          "duration": 30,
+          "note": "Leave a generous buffer for lunch, luggage and the train.",
+          "place": "Španělská synagoga, Praha",
+          "source": "https://www.jewishmuseum.cz/en/info/visit/opening-hours/",
+          "options": [
+            {
+              "mode": "walk",
+              "minutes": 7,
+              "km": 0.4,
+              "cost": 0
+            }
+          ]
+        }
+      ],
+      "fallback": "If the interiors are closed, walk along the river and return via Pařížská."
+    }
+  ],
+  "food": [
+    {
+      "name": "Malostranská beseda",
+      "area": "Malá Strana",
+      "url": "https://www.malostranska-beseda.cz/other/lunches",
+      "note": "On the castle walk. The 18 Dec 2026 lunch listed fried Hermelín for 179 Kč and chicken for 189 Kč. The menu rotates. Check stocks, rennet and frying oil for vegetarians."
+    },
+    {
+      "name": "Mlsnej Kocour",
+      "area": "Vinohrady",
+      "url": "https://www.mlsnejkocour.cz/menu/",
+      "note": "Optional stop near Náměstí Míru if already in the area. Menu examples include fried Gouda at 259 Kč and beef goulash at 299 Kč. Verify ingredients with staff."
+    }
+  ],
+  "sources": [
+    {
+      "title": "PID fares · 30 min in app 36 Kč, paper 39 Kč",
+      "url": "https://pid.cz/en/tickets-and-fare/"
+    },
+    {
+      "title": "City walking guide",
+      "url": "https://prague.eu/en/home/discover/one-day-in-prague-you-wont-want-to-leave/"
+    },
+    {
+      "title": "Castle hours",
+      "url": "https://www.hrad.cz/en/prague-castle-for-visitors/opening-hours"
+    },
+    {
+      "title": "Museum closures",
+      "url": "https://www.jewishmuseum.cz/en/info/visit/opening-hours/"
+    }
+  ],
+  "packing": [
+    "ID and tickets",
+    "Check the weather and pack layers",
+    "Save the host guide offline",
+    "Phone charger and power bank",
+    "Confirm luggage storage"
+  ],
+  "expenses": [
+    {
+      "name": "Tram tickets",
+      "payer": 0,
+      "amount": "108",
+      "mode": "equal",
+      "settled": true
+    },
+    {
+      "name": "Lunch",
+      "payer": 1,
+      "amount": "560",
+      "mode": "exact",
+      "parts": [
+        "180",
+        "190",
+        "190"
+      ]
+    },
+    {
+      "name": "Postcards",
+      "payer": 2,
+      "amount": "75",
+      "mode": "personal"
+    }
+  ]
+}
