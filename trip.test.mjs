@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Core,prague,planRequest,applyPlan,plan,build,parse} from './trip.mjs';
+import {Core,prague,artifactRequest,setupSteps,makeDraft,planRequest,applyPlan,plan,build,parse} from './trip.mjs';
 import {readFileSync} from 'node:fs';
 const {units,divide,validate,calculate,choose,dates}=Core;
 const plain=v=>JSON.parse(JSON.stringify(v));
@@ -64,7 +64,7 @@ test('generated markup is inert even with closing script sequences and replaceme
   const page=build(t);assert.equal(page.includes(t.stay.key),false);
   assert.equal(JSON.parse(page.split('type="application/json">')[1].split('</script>')[0]).stay.key,t.stay.key);
 });
-test('offline brief omits people, guest details, expenses, and booking metadata',()=>{
+test('API brief omits people, guest details, expenses, and booking metadata',()=>{
   const t=prague();t.stay.code='DO_NOT_SEND';t.expenses[0].name='TESTPRIVATE';t.journey='HIDDEN';
   assert.doesNotMatch(planRequest(t),/DO_NOT_SEND|TESTPRIVATE|Alex|HIDDEN/);
   const next=applyPlan(t,{days:t.days,expenses:[],stay:{},people:[]});
@@ -85,4 +85,43 @@ test('mocked compatible provider, local and hosted, no live request',async()=>{
     assert.equal(out.food.length,0);assert.equal(out.expenses.length,3);
   }
   await assert.rejects(plan(prague(),'http://example.org','test'),/HTTPS/);
+});
+test('all chat entry points request a single question before a native Artifact',()=>{
+  for(const name of ['README.md','CLAUDE.md','AGENTS.md']){
+    const text=readFileSync(new URL('./'+name,import.meta.url),'utf8');
+    assert.match(text.slice(0,320),/Ask one short question per message\. Stop and wait for the answer\./);
+    assert.match(text.slice(0,320),/create one interactive Artifact in this chat/i);
+    assert.doesNotMatch(text,/two short rounds|my private offline guide|return the working HTML|return valid JSON/i);
+  }
+  const prompt=artifactRequest(prague());
+  assert.equal((prompt.match(/\?/g)||[]).length,1);
+  assert.match(prompt,/What language should I use for the guide\?/);
+  assert.match(prompt,/native Artifacts/);
+  assert.doesNotMatch(prompt,/Alex|Vienna|2026|Return only a JSON/);
+  const fa=artifactRequest(prague('fa'),'fa');
+  assert.equal((fa.match(/؟/g)||[]).length,1);
+  assert.match(fa,/هر بار فقط یک سؤال/);
+});
+test('chat reuses real constraints and excludes identities, bookings and ledger',()=>{
+  const t=prague();delete t.demo;t.stay.code='PRIVATE_CODE';t.expenses[0].name='PRIVATE_BILL';
+  const chat=artifactRequest(t);
+  assert.match(chat,/Use the confirmed details/);
+  assert.match(chat,/Vegetarian/);
+  assert.doesNotMatch(chat,/Alex|PRIVATE_CODE|PRIVATE_BILL|What language should|Return only a JSON/);
+  assert.match(planRequest(t),/Return only a JSON/);
+});
+test('manual interview asks for one field per step and respects personal constraints',()=>{
+  const v={lang:'English',destination:'Vienna',origin:'Prague',names:'A, B',start:'2027-01-03',end:'2027-01-04',arrival:'08:15',departure:'14:05',
+    currency:'EUR',food:'mixed',mode:'cheap','diet:A':'Vegetarian','walk:A':'10','km:A':'8','weight:A':'1','walk:B':'15','km:B':'4','weight:B':'0'};
+  for(const fa of [false,true]){
+    const steps=setupSteps(v,fa);
+    assert.equal(steps[0].id,'destination');
+    assert.equal(new Set(steps.map(s=>s.id)).size,steps.length);
+    assert.ok(steps.every(s=>(s.label.match(/[?؟]/g)||[]).length===1));
+    assert.ok(!setupSteps({...v,names:'A'}).some(s=>s.id.startsWith('weight:')));
+  }
+  const t=makeDraft(v);
+  assert.equal(t.preferences.walk,10);assert.equal(t.preferences.km,4);
+  assert.deepEqual(plain(t.defaults),[1,0]);assert.equal(t.expenses.length,0);
+  assert.equal(t.days.length,2);
 });

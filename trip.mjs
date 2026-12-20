@@ -8,8 +8,8 @@ import { pathToFileURL } from 'node:url';
 const template = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 // Evaluate only the fixed, trusted local planner code. Treat trip and model input as JSON.
 const script = template.split('<script id="engine">')[1].split('function skyline(')[0];
-export const { Core, prague, planRequest, applyPlan } =
-  runInNewContext(script+'\n;({Core, prague, planRequest, applyPlan})', {}, {timeout: 2000});
+export const { Core, prague, artifactRequest, setupSteps, makeDraft, planRequest, applyPlan } =
+  runInNewContext(script+'\n;({Core, prague, artifactRequest, setupSteps, makeDraft, planRequest, applyPlan})', {}, {timeout: 2000});
 
 const marker = '<script id="trip-data" type="application/json">null</script>';
 export function build(trip) {
@@ -42,7 +42,8 @@ export async function plan(trip,base,model,key,send=fetch) {
 const usage=`node trip.mjs sample output.private.json [en|fa]
 node trip.mjs check trip.private.json
 node trip.mjs build trip.private.json guide.private.html
-node trip.mjs prompt trip.private.json
+node trip.mjs prompt trip.private.json [en|fa]
+node trip.mjs data-prompt trip.private.json
 node trip.mjs apply trip.private.json answer.json updated.private.json
 node trip.mjs plan trip.private.json proposed.private.json --send-brief`;
 function save(file,value) {
@@ -50,14 +51,15 @@ function save(file,value) {
   writeFileSync(file,typeof value==='string'?value:JSON.stringify(value,null,2)+'\n',{flag:'wx',mode:0o600});
 }
 async function main([op,input,output,extra]) {
-  if(!input||!['sample','build','check','prompt','apply','plan'].includes(op)) throw Error(usage);
+  if(!input||!['sample','build','check','prompt','data-prompt','apply','plan'].includes(op)) throw Error(usage);
   if(op==='sample')return save(input,prague(output));
   const trip=Core.validate(parse(readFileSync(input,'utf8')));
   if(op==='check')return console.log('Valid trip. Days',trip.days.length,'· Expenses',trip.expenses.length);
   if(op==='build')return save(output,build(trip));
-  if(op==='prompt')return console.log(planRequest(trip));
+  if(op==='prompt')return console.log(artifactRequest(trip,output));
+  if(op==='data-prompt')return console.log(planRequest(trip));
   if(op==='apply')return save(extra,applyPlan(trip,parse(readFileSync(output,'utf8'))));
-  if(extra!=='--send-brief')throw Error('First review the prompt command. To transmit that brief, explicitly add --send-brief.');
+  if(extra!=='--send-brief')throw Error('First review the data-prompt command. To transmit that brief, explicitly add --send-brief.');
   const {TRIP_BASE_URL,TRIP_MODEL,TRIP_API_KEY}=process.env;
   save(output,await plan(trip,TRIP_BASE_URL,TRIP_MODEL,TRIP_API_KEY));
 }

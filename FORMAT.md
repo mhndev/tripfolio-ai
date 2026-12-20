@@ -1,4 +1,6 @@
-# Tripfolio v1
+# Tripfolio v1 data reference
+
+This schema is for optional programmatic integrations. For a traveler in chat, ask one short question per message and wait. Render an interactive Artifact in the conversation. Never ask the traveler to assemble or import the data.
 
 The browser accepts a full trip (version 1) or a plan update (no version). Use UTF-8 JSON. All examples are fictional. See [the full Prague sample](prague.json).
 
@@ -47,7 +49,7 @@ The browser accepts a full trip (version 1) or a plan update (no version). Use U
 - Mode preferences are cheap, comfort (shortest time), transit, taxi or walk. Food preferences are localFood, mixed or familiar. The planner ranks the supplied options per leg and warns on gaps. It does not fetch live routes or solve city-wide optimization. The assistant designs the route and verifies the inputs.
 - Each food item has name, area, place, note and menu url. Use plain text. All links should be HTTPS. Each source has title and url. The stay object accepts property, provider, address, checkin, entrance, key, code, wifi, password, connect, luggage, rules, checkout, help and guide. Use strings. Leave unavailable fields empty. The private HTML includes its embedded data in clear text.
 - language is a BCP 47 tag. English and Persian controls are built in. Other languages can provide a labels dictionary translating the English entries in index.html by key and dir set to rtl or ltr. Write all guide content in the chosen language. Keep personal names, currency codes and local place names intact.
-- A plan update contains days and optionally food, sources and packing. It replaces these lists. Carry forward fixed stops, manual edits and completed stops when replanning. Use a complete file for changes to identity, guest instructions or money. The Ask AI brief excludes existing itinerary details, names, bills and the stay. Add only the schedule constraints you want the model to see.
+- A plan update contains days and optionally food, sources and packing. It replaces these lists. Carry forward fixed stops, manual edits and completed stops when replanning. Use a complete file for changes to identity, guest instructions or money. The machine planning request excludes existing itinerary details, names, bills and the stay. Add only the schedule constraints you want the model to see.
 
 ## Ledger
 
