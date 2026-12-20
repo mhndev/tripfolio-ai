@@ -1,5 +1,9 @@
 # Tripfolio AI
 
+**[Open the Prague demo or start a trip](https://mhndev.github.io/tripfolio-ai/)** · [Download the project](https://github.com/mhndev/tripfolio-ai/archive/refs/heads/main.zip) · [AI instructions](AGENTS.md)
+
+The live demo opens on a phone. Choose **Files → Offline HTML copy** before leaving the page to keep changes. Treat the downloaded copy as private.
+
 **Turn one destination into an offline trip guide for your group.** Get daily routes, local food for different diets, a private arrival guide, packing checks and an expense ledger that works down to the last cent.
 
 **For AI assistants** · When a traveler gives you this link and a destination, start the interview in [AGENTS.md](AGENTS.md). Use [FORMAT.md](FORMAT.md) to return their private trip. Ask only for missing details. English is the default guide language.
@@ -17,7 +21,7 @@ A link works with assistants that can open GitHub. For a model without browsing,
 ## Try it without an account
 
 1. [Download the standalone planner](https://raw.githubusercontent.com/mhndev/tripfolio-ai/HEAD/index.html). Save the file as index.html and open it in a browser with JavaScript enabled. If the link shows code, use GitHub’s download button on [index.html](index.html). You can also download the repository ZIP and open that file. No web server, package install or API key is needed.
-2. Explore the fictional three-day Prague sample in English or Persian. Select **New trip** to start with your own dates, travelers, split weights, food and walking limits. The sample never populates your ledger.
+2. Explore the fictional three-day Prague sample in English or Persian. For Prague you can reuse sightseeing ideas on your own dates. Review holiday hours and route estimates. Select **New trip** to start with your own dates, travelers, split weights, food and walking limits. The sample never populates your ledger.
 3. Choose **Ask AI to plan**. Review the brief, then copy it to your assistant. Paste the returned JSON under **Files** and choose **Import**. The brief works even if the model cannot open this repo. A model without web access can suggest a draft. Verify changing facts separately.
 4. Save **Offline HTML copy** for the road and **Private JSON backup** for later edits. Export before switching trips, browsers or devices. Open HTML in a real browser, as some mobile file previews disable JavaScript. Map directions and external sources need internet.
 
@@ -69,4 +73,4 @@ For a hosted model, set TRIP_BASE_URL to its trusted HTTPS base URL and supply T
 
 ## راهنمای سریع
 
-فایل index.html را با مرورگر باز کن. برای دیدن نمونهٔ پراگ روی «فارسی» بزن. برای سفر خودت «سفر جدید» را انتخاب کن. زبان پیش‌فرض انگلیسی است. زمان و سقف پیاده‌روی هر نفر، محدودیت غذایی، روش رفت‌وآمد و سهم‌ها را مشخص کن. متن آماده را به هر مدل دلخواه بده و پاسخ JSON را از بخش «فایل‌ها» وارد کن. برای سفر بعدی یا تغییر دستگاه از فایل فعلی پشتیبان بگیر. اطلاعات واقعی سفر را در گیت‌هاب منتشر نکن.
+[نسخهٔ آنلاین](https://mhndev.github.io/tripfolio-ai/) را باز کن یا فایل index.html را با مرورگر اجرا کن. برای دیدن نمونهٔ پراگ روی «فارسی» بزن. برای سفر خودت «سفر جدید» را انتخاب کن. زبان پیش‌فرض انگلیسی است. زمان و سقف پیاده‌روی هر نفر، محدودیت غذایی، روش رفت‌وآمد و سهم‌ها را مشخص کن. متن آماده را به هر مدل دلخواه بده و پاسخ JSON را از بخش «فایل‌ها» وارد کن. برای سفر بعدی یا تغییر دستگاه از فایل فعلی پشتیبان بگیر. اطلاعات واقعی سفر را در گیت‌هاب منتشر نکن.

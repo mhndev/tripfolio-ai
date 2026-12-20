@@ -333,7 +333,7 @@ const btn=(a,k,cls='',ic='',args='')=>'<button type="button" class="'+cls+'" dat
 const link=(url,label)=>{try{const u=new URL(url);if(u.protocol==='https:'&&!u.username&&!u.password)return '<a href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>'}catch{}return ''};
 const maps=(q,k='map')=>link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q),tr(k));
 const money=(n,c=trip.currency)=>'<bdi>'+esc(new Intl.NumberFormat(trip.language,{style:'currency',currency:c}).format(n/10**Core.precision(c)))+'</bdi>';
-const dayStr=d=>new Intl.DateTimeFormat(trip.language,{day:'numeric',month:'short',weekday:'short',timeZone:'UTC'}).format(new Date(d));
+const dayStr=d=>new Intl.DateTimeFormat(trip.language,{calendar:'gregory',day:'numeric',month:'short',weekday:'short',timeZone:'UTC'}).format(new Date(d));
 const dateList=()=>Core.dates(trip.start,trip.end);
 const rawMoney=n=>(n/10**Core.precision(trip.currency)).toFixed(Core.precision(trip.currency));
 const data=i=>'data-i="'+i+'"';
@@ -439,7 +439,7 @@ function render(){
   document.title=trip.destination+' · Tripfolio';
   $('head').innerHTML=`<div class="spread"><div class="brand" dir="ltr"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#00675a"/><path d="M5 10 26 6 19 26 14 17z" fill="#ffda98"/><path d="M14 17 26 6" stroke="#00675a" stroke-width="2"/></svg>Tripfolio</div><div class="row">${trip.demo?btn('lang',screen()?'English':'فارسی'):''}${btn('files','files','','files')}${btn('new','newTrip','primary','plus')}</div></div>`;
   $('hero').innerHTML=skyline(/prague|praha|پراگ/i.test(trip.destination))+
-    `<div class="kicker">${trip.demo?T('demo'):esc(trip.origin)} · ${trip.days.length} ${T(trip.days.length===1?'day':'days')}</div><h1>${esc(trip.destination)}</h1><p>${esc(dayStr(trip.start))} – ${esc(dayStr(trip.end))} · <bdi>${esc(trip.end.slice(0,4))}</bdi> · ${trip.people.length} ${T(trip.people.length===1?'person':'travelers')}</p>`;
+    `<div class="kicker">${trip.demo?T('demo'):esc(trip.origin)} · ${trip.days.length} ${T(trip.days.length===1?'day':'days')}</div><h1>${esc(trip.destination)}</h1><p>${esc(dayStr(trip.start))} – ${esc(dayStr(trip.end))} · <bdi>${esc(trip.start.slice(0,4)===trip.end.slice(0,4)?trip.end.slice(0,4):trip.start.slice(0,4)+'–'+trip.end.slice(0,4))}</bdi> · ${trip.people.length} ${T(trip.people.length===1?'person':'travelers')}</p>`;
   $('nav').innerHTML=['plan','stay','food','money','prepare'].map(k=>btn('tab',k,'',k,'data-tab="'+k+'" aria-current="'+(tab===k)+'"')).join('');
   $('main').innerHTML=({plan:planView,stay:stayView,food:foodView,money:ledgerView,prepare:packingView})[tab]();
   $('footer').textContent=tr(saved?'local':'noSave');
@@ -644,6 +644,10 @@ function review(){
           const max=i===t.days.length-1?Core.clock(t.departure)-120:1440;
           const items=day.items.filter(s=>Core.clock(s.time)>=min&&Core.clock(s.time)+s.duration<=max);
           if(items[0])delete items[0].options;
+          const sat=new Date(Core.dates(t.start,t.end)[i]).getUTCDay()===6;
+          if(sat&&i===2)for(const item of items.slice(1)){
+            item.note=t.language==='fa'?'شنبه است. فقط نمای بیرونی را ببین یا در مسیر کنار رود قدم بزن.':'Saturday. View the exterior only or take the riverside alternative.';
+          }
           return items.length?{...day,items}:d;
         });
         t.sources=source.sources;t.food=source.food;t.packing=source.packing;
@@ -700,7 +704,14 @@ function files(){
 const actions={
   new:()=>setUp(),prefs:()=>preferences(trip),back:()=>setUp(draft),backPrefs:()=>preferences(draft,true),
   lang:()=>{const t=prague(screen()?'en':'fa');
-    trip={...trip,language:t.language,days:t.days,food:t.food,sources:t.sources,journey:t.journey,packing:t.packing};day=0;tab='plan'},
+    const old=prague(trip.language);
+    const days=trip.days.map((d,i)=>({...d,title:t.days[i]?.title||d.title,fallback:t.days[i]?.fallback||d.fallback,
+      items:d.items.map(s=>{
+        const j=old.days[i]?.items.findIndex(o=>o.title===s.title&&o.note===s.note);
+        return j>=0?{...s,note:t.days[i].items[j].note}:s;
+      })}));
+    trip={...trip,language:t.language,destination:t.destination,days,food:t.food,sources:t.sources,journey:t.journey,
+      packing:trip.packing.map((s,i)=>s===old.packing[i]?t.packing[i]:s)};day=0;tab='plan'},
   close:()=>dialog.close(),tab:(_,b)=>{tab=b.dataset.tab;revealed=false},day:i=>{day=i},
   done:i=>{const s=trip.days[day].items[i];s.done=!s.done},
   stop:stopForm,removeStop:i=>{if(confirm(tr('sure'))){trip.days[day].items.splice(i,1);dialog.close()}},
